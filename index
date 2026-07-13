@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АСМКО — Дорожная карта</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== МОДАЛ ВХОДА ===== -->
+  <div id="loginModal" class="modal-overlay">
+    <div class="modal-card">
+      <h2>Вход в систему</h2>
+      <p class="modal-subtitle">Выберите роль для продолжения</p>
+      <div class="login-tabs">
+        <button class="login-tab active" data-tab="admin">Администратор</button>
+        <button class="login-tab" data-tab="member">Участник</button>
+        <button class="login-tab" data-tab="guest">Гость</button>
+      </div>
+      <div id="adminForm" class="login-form">
+        <label for="adminPass">Пароль</label>
+        <input type="password" id="adminPass" placeholder="Введите пароль" autocomplete="off">
+        <p id="adminError" class="error-text hidden"></p>
+        <button id="adminLoginBtn" class="btn btn-primary">Войти</button>
+      </div>
+      <div id="memberForm" class="login-form hidden">
+        <label for="memberSelect">Участник</label>
+        <select id="memberSelect"><option value="">— Выберите участника —</option></select>
+        <label for="memberPass">Пароль</label>
+        <input type="password" id="memberPass" placeholder="Введите пароль" autocomplete="off">
+        <p id="memberError" class="error-text hidden"></p>
+        <button id="memberLoginBtn" class="btn btn-primary">Войти</button>
+      </div>
+      <div id="guestForm" class="login-form hidden">
+        <label for="guestName">Ваше имя</label>
+        <input type="text" id="guestName" placeholder="Введите имя" autocomplete="off">
+        <p id="guestError" class="error-text hidden"></p>
+        <button id="guestLoginBtn" class="btn btn-primary">Войти как гость</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+  <div id="app" class="hidden">
+
+    <!-- HEADER -->
+    <header id="header">
+      <div class="header-left">
+        <h1 id="projectTitle">АСМКО</h1>
+        <span id="roleBadge" class="role-badge admin">Администратор</span>
+      </div>
+      <div class="header-right">
+        <button id="themeToggle" class="icon-btn" title="Сменить тему">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Параметры">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button id="addPhaseBtn" class="btn btn-accent editor-only">+ Добавить этап</button>
+        <button id="logoutBtn" class="icon-btn" title="Выйти">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ОБЩИЙ ПРОГРЕСС -->
+    <section id="overallProgress" class="overall-progress">
+      <div class="progress-header">
+        <h2>Общий прогресс</h2>
+        <span id="overallPercent" class="percent">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div id="overallBar" class="progress-fill" style="width:0%"></div>
+      </div>
+      <!-- Дата прогресс -->
+      <div class="date-progress-section">
+        <div class="date-progress-header">
+          <span class="date-label" id="dateRangeLabel">—</span>
+          <span class="date-progress-pct" id="datePctLabel">0%</span>
+        </div>
+        <div class="date-progress-bar">
+          <div id="dateBar" class="date-progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+      <div id="statusCounts" class="status-counts">
+        <span class="sc-phase"><strong id="phaseCount">0</strong> Этапов</span>
+        <span class="sc-task"><strong id="taskTotal">0</strong> Задач</span>
+        <span class="sc-paused"><strong id="countPaused">0</strong> Приостановлено</span>
+        <span class="sc-not-started"><strong id="countNotStarted">0</strong> Не начато</span>
+        <span class="sc-in-progress"><strong id="countInProgress">0</strong> В работе</span>
+        <span class="sc-testing"><strong id="countTesting">0</strong> Тестируется</span>
+        <span class="sc-completed"><strong id="countCompleted">0</strong> Завершено</span>
+      </div>
+    </section>
+
+    <!-- СПИСОК ФАЗ -->
+    <main id="phasesList"></main>
+  </div>
+
+  <!-- ===== МОДАЛ ПАРАМЕТРОВ ===== -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-fixed">
+      <div class="modal-header">
+        <h2>Параметры проекта</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Название проекта</label>
+        <input type="text" id="settingsTitle" placeholder="Название проекта">
+        <label>Дата начала</label>
+        <input type="date" id="settingsStart">
+        <label>Дата окончания</label>
+        <input type="date" id="settingsEnd">
+        <!-- Управление участниками (только для админа) -->
+        <div id="membersSection" class="members-section">
+          <label>Участники</label>
+          <div class="members-list" id="membersList"></div>
+          <div class="member-add-row">
+            <input type="text" id="newMemberName" placeholder="Имя участника">
+            <input type="text" id="newMemberPass" placeholder="Пароль">
+            <button id="addMemberBtn" class="btn btn-small btn-primary">Добавить</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="settingsSaveBtn" class="btn btn-primary">Сохранить</button>
+        <button id="settingsCancelBtn" class="btn btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛ РЕДАКТИРОВАНИЯ ЭТАПА ===== -->
+  <div id="phaseModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-fixed">
+      <div class="modal-header">
+        <h2 id="phaseModalTitle">Редактировать этап</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Название этапа</label>
+        <input type="text" id="phaseName" placeholder="Название этапа">
+        <label>Дедлайн</label>
+        <input type="date" id="phaseDeadline">
+      </div>
+      <div class="modal-footer">
+        <button id="phaseSaveBtn" class="btn btn-primary">Сохранить</button>
+        <button id="phaseDeleteBtn" class="btn btn-danger editor-only">Удалить этап</button>
+        <button id="phaseCancelBtn" class="btn btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛ РЕДАКТИРОВАНИЯ ЗАДАЧИ ===== -->
+  <div id="taskModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-task">
+      <div class="modal-header">
+        <h2 id="taskModalTitle">Редактировать задачу</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Название задачи</label>
+        <input type="text" id="taskName" placeholder="Название задачи">
+        <label>Описание</label>
+        <textarea id="taskDesc" rows="3" placeholder="Описание задачи"></textarea>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label>Приоритет</label>
+            <select id="taskPriority">
+              <option value="low">Низкий</option>
+              <option value="medium">Средний</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label>Статус</label>
+            <select id="taskStatus">
+              <option value="not_started">Не начато</option>
+              <option value="in_progress">В работе</option>
+              <option value="testing">Тестируется</option>
+              <option value="paused">Приостановлено</option>
+              <option value="completed">Завершён</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label>Дедлайн</label>
+            <input type="date" id="taskDeadline">
+          </div>
+        </div>
+        <label>Чек-лист</label>
+        <div id="checklistContainer" class="checklist-container"></div>
+        <div class="checklist-add">
+          <input type="text" id="checklistInput" placeholder="Добавить пункт чек-листа">
+          <button id="checklistAddBtn" class="btn btn-small btn-secondary">+</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="taskSaveBtn" class="btn btn-primary">Сохранить</button>
+        <button id="taskDeleteBtn" class="btn btn-danger editor-only">Удалить задачу</button>
+        <button id="taskCancelBtn" class="btn btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛ ДОБАВЛЕНИЯ ЗАДАЧИ ===== -->
+  <div id="addTaskModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-fixed">
+      <div class="modal-header">
+        <h2>Добавить задачу</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Название задачи</label>
+        <input type="text" id="newTaskName" placeholder="Название задачи">
+        <label>Описание</label>
+        <textarea id="newTaskDesc" rows="2" placeholder="Описание задачи"></textarea>
+        <div class="modal-row">
+          <div class="modal-field">
+            <label>Приоритет</label>
+            <select id="newTaskPriority">
+              <option value="medium">Средний</option>
+              <option value="low">Низкий</option>
+              <option value="high">Высокий</option>
+            </select>
+          </div>
+          <div class="modal-field">
+            <label>Дедлайн</label>
+            <input type="date" id="newTaskDeadline">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="newTaskSaveBtn" class="btn btn-primary">Добавить</button>
+        <button id="newTaskCancelBtn" class="btn btn-secondary">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== МОДАЛ СЛОЖНОСТИ (при завершении) ===== -->
+  <div id="complexityModal" class="modal-overlay hidden">
+    <div class="modal-card modal-card-fixed">
+      <div class="modal-header">
+        <h2>Оцените сложность задачи</h2>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" style="align-items:center;">
+        <p style="text-align:center;color:var(--text-secondary);margin-bottom:12px;">Выберите уровень сложности</p>
+        <div id="starRating" class="star-rating">
+          <span class="star" data-val="1" title="Легко">&#9733;</span>
+          <span class="star" data-val="2" title="Обычный">&#9733;</span>
+          <span class="star" data-val="3" title="Сложный">&#9733;</span>
+          <span class="star" data-val="4" title="Тяжелый">&#9733;</span>
+          <span class="star" data-val="5" title="Экстремальный">&#9733;</span>
+        </div>
+        <p id="starLabel" class="star-label">—</p>
+      </div>
+      <div class="modal-footer" style="justify-content:center;">
+        <button id="complexitySkipBtn" class="btn btn-secondary">Пропустить</button>
+        <button id="complexitySaveBtn" class="btn btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
